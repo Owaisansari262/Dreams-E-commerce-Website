@@ -100,17 +100,6 @@ export default function Testimonials() {
       className="relative py-16 sm:py-20 bg-[#141416] bg-cover bg-center bg-no-repeat overflow-hidden"
       style={{ backgroundImage: `url(${reviewsBg})` }}
     >
-      {/* Wavy torn-edge divider — top */}
-      <svg
-        className="absolute top-0 left-0 w-full h-[42px] sm:h-[56px] text-bg"
-        viewBox="0 0 1440 60"
-        preserveAspectRatio="none"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M0,0 L0,18 L70,28 L140,8 L205,24 L270,4 L330,32 L395,14 L460,36 L520,10 L585,26 L645,6 L710,30 L775,16 L840,38 L905,12 L965,28 L1030,4 L1095,32 L1155,14 L1220,26 L1280,8 L1345,30 L1440,16 L1440,0 Z" />
-      </svg>
-
       <div className="text-center mb-10 sm:mb-14 px-4">
         <p className="text-xs sm:text-sm font-bold uppercase tracking-[0.25em] text-[#E8622C] mb-3">
           Reviews

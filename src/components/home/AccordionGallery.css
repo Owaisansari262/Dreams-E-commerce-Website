@@ -1,0 +1,115 @@
+.accordion-gallery {
+  --ag-accent: rgb(var(--color-accent));
+  --ag-gap: 14px;
+  --ag-radius: 16px;
+
+  display: flex;
+  flex-direction: row;
+  gap: var(--ag-gap);
+  width: 100%;
+  max-width: 100%;
+  perspective: 1400px;
+  perspective-origin: 50% 50%;
+}
+
+.accordion-gallery--vertical {
+  flex-direction: column;
+}
+
+.ag-panel {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
+  border-radius: var(--ag-radius);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 14px;
+  padding: 22px;
+  outline: none;
+  transform-style: preserve-3d;
+  transform-origin: center center;
+  background: rgb(var(--color-surface-2));
+  border: 1px solid rgb(var(--color-border));
+  box-shadow: 0 10px 30px -18px rgb(0 0 0 / 0.18);
+  will-change: flex-grow, transform;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.ag-panel:focus-visible {
+  box-shadow:
+    0 0 0 2px var(--ag-accent),
+    0 10px 30px -18px rgb(0 0 0 / 0.18);
+}
+
+.ag-panel__icon {
+  flex: 0 0 auto;
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgb(var(--color-accent-dim));
+  color: rgb(var(--color-accent));
+}
+
+.ag-panel__label {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  min-width: 0;
+}
+
+.ag-panel__bar {
+  flex: 0 0 auto;
+  width: 3px;
+  align-self: stretch;
+  border-radius: 3px;
+  background: var(--ag-accent);
+  opacity: 0;
+}
+
+.ag-panel__text {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  opacity: 0;
+}
+
+.ag-panel__title {
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: rgb(var(--color-text));
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.ag-panel__desc {
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: rgb(var(--color-text-muted));
+}
+
+@media (max-width: 640px) {
+  .accordion-gallery {
+    flex-direction: column;
+    perspective: none;
+    height: auto !important;
+  }
+  .ag-panel {
+    min-height: 84px;
+    transform: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ag-panel {
+    will-change: auto;
+  }
+}

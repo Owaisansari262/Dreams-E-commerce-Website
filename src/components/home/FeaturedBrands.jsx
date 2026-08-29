@@ -79,7 +79,7 @@ function RibbonMarquee({ direction, bg, textColor, rotate, speed = MARQUEE_SPEED
 
 export default function FeaturedBrands() {
   return (
-    <section className="relative py-24 sm:py-32 lg:py-40 bg-surface/40 border-y border-border-subtle overflow-hidden">
+    <section className="relative py-8 sm:py-10 lg:py-12 bg-surface/40 overflow-hidden">
       <div className="relative h-40 sm:h-48 lg:h-56">
         <RibbonMarquee direction="left" bg="#0a0a0a" textColor="#ffffff" rotate={-6} />
         <RibbonMarquee direction="right" bg="#1e3a5f" textColor="#ffffff" rotate={6} />

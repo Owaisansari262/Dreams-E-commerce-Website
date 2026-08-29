@@ -191,6 +191,21 @@ export default function BrandShowcase() {
           contrast for the text sitting on top of it. Purely visual —
           sits behind the content (z-0), doesn't touch the scroll refs. */}
       <div className="absolute inset-0 bg-bg/75" />
+
+      {/* Cracked/torn-edge divider at the top of the section — same
+          treatment used on the reviews/footer sections, in the page's
+          plain bg color so it reads as the light area above "tearing"
+          into this section's textured background. */}
+      <svg
+        className="absolute top-0 left-0 w-full h-[42px] sm:h-[56px] text-bg z-20"
+        viewBox="0 0 1440 60"
+        preserveAspectRatio="none"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L0,18 L70,28 L140,8 L205,24 L270,4 L330,32 L395,14 L460,36 L520,10 L585,26 L645,6 L710,30 L775,16 L840,38 L905,12 L965,28 L1030,4 L1095,32 L1155,14 L1220,26 L1280,8 L1345,30 L1440,16 L1440,0 Z" />
+      </svg>
+
       <WobbleStyles />
       <Container className="relative z-10">
         <div ref={rootRef}>
@@ -199,11 +214,20 @@ export default function BrandShowcase() {
               motion, so no one is left with only the first brand visible. */}
           <div className={reduceMotion ? "hidden" : "hidden lg:grid lg:grid-cols-2 lg:gap-16 xl:gap-24"}>
             <div className="flex flex-col gap-24 xl:gap-32">
-              {brandShowcase.map((brand) => (
+              {brandShowcase.map((brand, i) => (
                 <div
                   key={brand.id}
                   ref={addBlockRef}
-                  className="min-h-[70vh] flex flex-col justify-center"
+                  // Last block needs no extra height after its own text —
+                  // there's no next brand to crossfade into, so a full
+                  // 70vh here was just leaving a big blank gap before the
+                  // next section. Every earlier block keeps 70vh untouched
+                  // since that's what the GSAP scroll triggers above are
+                  // timed against (trigger uses each block's top offset,
+                  // not this last block's height, so this is safe).
+                  className={`flex flex-col justify-center ${
+                    i === brandShowcase.length - 1 ? "min-h-0" : "min-h-[70vh]"
+                  }`}
                 >
                   <BrandCopy brand={brand} />
                 </div>

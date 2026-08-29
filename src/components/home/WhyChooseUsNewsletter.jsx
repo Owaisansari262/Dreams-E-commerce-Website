@@ -1,7 +1,7 @@
 import { ShieldCheck, Truck, Headset, Boxes } from "lucide-react";
 import Container from "../common/Container";
 import SectionHeading from "../common/SectionHeading";
-import Stack from "./Stack";
+import AccordionGallery from "./AccordionGallery";
 import CurvedInput from "./CurvedInput";
 
 const points = [
@@ -29,7 +29,21 @@ const points = [
 
 export default function WhyChooseUsNewsletter() {
   return (
-    <section className="py-16 sm:py-20 bg-[#F3EFE9] border-y border-border-subtle">
+    <section className="relative py-16 sm:py-20 bg-[#F3EFE9] border-b border-border-subtle">
+      {/* Cracked/torn-edge divider at the top of the section — same treatment
+          used on BrandShowcase. Colored cream (this section's own bg) rather
+          than Testimonials' dark bg — the dark fill left a flat black band
+          above the jagged edge instead of blending cleanly. */}
+      <svg
+        className="absolute top-0 left-0 w-full h-[42px] sm:h-[56px] text-[#F3EFE9] z-20"
+        viewBox="0 0 1440 60"
+        preserveAspectRatio="none"
+        fill="currentColor"
+        aria-hidden="true"
+      >
+        <path d="M0,0 L0,18 L70,28 L140,8 L205,24 L270,4 L330,32 L395,14 L460,36 L520,10 L585,26 L645,6 L710,30 L775,16 L840,38 L905,12 L965,28 L1030,4 L1095,32 L1155,14 L1220,26 L1280,8 L1345,30 L1440,16 L1440,0 Z" />
+      </svg>
+
       <Container>
         <SectionHeading
           eyebrow="Why Dreams Network"
@@ -38,27 +52,18 @@ export default function WhyChooseUsNewsletter() {
         />
 
         <div className="grid lg:grid-cols-2 gap-10 lg:gap-16 items-center">
-          {/* Left: draggable feature card stack */}
-          <div className="flex justify-center">
-            <div style={{ width: 380, height: 300 }}>
-              <Stack
-                randomRotation
-                sensitivity={150}
-                sendToBackOnClick
-                cards={points.map(({ icon: Icon, title, desc }) => (
-                  <div
-                    key={title}
-                    className="card w-full h-full flex flex-col justify-center gap-4 rounded-2xl border border-border bg-surface-2 p-6 shadow-card"
-                  >
-                    <div className="w-10 h-10 rounded-md bg-accent-dim flex items-center justify-center text-accent">
-                      <Icon size={19} />
-                    </div>
-                    <h3 className="text-sm font-semibold text-text mb-1.5">{title}</h3>
-                    <p className="text-xs text-text-muted leading-relaxed">{desc}</p>
-                  </div>
-                ))}
-              />
-            </div>
+          {/* Left: accordion feature panels — expand on hover to reveal
+              icon + title + description, matching the existing card look */}
+          <div className="w-full">
+            <AccordionGallery
+              items={points.map(({ icon, title, desc }) => ({ icon, title, desc }))}
+              defaultIndex={0}
+              height={320}
+              gap={12}
+              radius={16}
+              expandRatio={0.46}
+              trigger="hover"
+            />
           </div>
 
           {/* Right: newsletter signup */}
@@ -88,7 +93,6 @@ export default function WhyChooseUsNewsletter() {
               shadowSize="none"
               className="max-w-md"
               onSubmit={(email) => {
-                // TODO: wire up to the real newsletter subscription endpoint
                 console.log("Subscribe:", email);
               }}
             />

@@ -1,19 +1,13 @@
-import { useLayoutEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Mail, Phone, MapPin } from "lucide-react";
 import { motion, useReducedMotion } from "motion/react";
-import gsap from "gsap";
-import { ScrollTrigger } from "gsap/ScrollTrigger";
-
-gsap.registerPlugin(ScrollTrigger);
 
 const socialLinks = ["Facebook", "LinkedIn", "Instagram", "YouTube"];
 import Container from "../common/Container";
 import { footerColumns, legalLinks } from "../../data/navigation";
 import footerBgImage from "../../assets/bg/footer-smoke-bg.jfif";
 
-// AnimatedContainer — same blur/fade-up entrance used by the reference
-// sticky-footer component, adapted to plain JS (no TS) + `motion/react`.
+// AnimatedContainer — blur/fade-up entrance for each footer column.
 // `viewport={{ once: false }}` so it replays every time the footer scrolls
 // back into view — whether you're scrolling down into it or back up into
 // it — instead of only ever playing once per page load.
@@ -38,106 +32,21 @@ function AnimatedContainer({ delay = 0.1, children, className }) {
 }
 
 export default function Footer({ noTopMargin = false }) {
-  // Sticky-reveal mechanism (same idea as the reference component — the
-  // footer's actual content sits in a `fixed` layer, while an invisible
-  // spacer of the same height holds its place in normal flow, so the
-  // footer appears to "slide up from under" the page as you scroll to
-  // the bottom).
-  //
-  // Unlike the reference component (which uses raw CSS `position: sticky`,
-  // moving in exact 1:1 lockstep with the scrollbar and feeling like an
-  // instant snap), the reveal here is driven by a GSAP ScrollTrigger with
-  // a `scrub` value — the visible position eases and trails a little
-  // behind the actual scroll position, which is what makes it read as a
-  // slow, smooth appear instead of a sudden pop.
-  const spacerRef = useRef(null);
-  const fixedRef = useRef(null);
-  const contentRef = useRef(null);
-  const [height, setHeight] = useState(0);
-
-  useLayoutEffect(() => {
-    const el = contentRef.current;
-    if (!el) return;
-
-    const update = () => setHeight(el.offsetHeight);
-    update();
-
-    const ro = new ResizeObserver(update);
-    ro.observe(el);
-    window.addEventListener("resize", update);
-    return () => {
-      ro.disconnect();
-      window.removeEventListener("resize", update);
-    };
-  }, []);
-
-  useLayoutEffect(() => {
-    if (!height) return;
-    const spacer = spacerRef.current;
-    const fixed = fixedRef.current;
-    if (!spacer || !fixed) return;
-
-    const reduceMotion =
-      typeof window !== "undefined" &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    if (reduceMotion) {
-      gsap.set(fixed, { yPercent: 0 });
-      return;
-    }
-
-    const ctx = gsap.context(() => {
-      gsap.fromTo(
-        fixed,
-        { yPercent: 100 },
-        {
-          yPercent: 0,
-          ease: "none",
-          force3D: true,
-          scrollTrigger: {
-            trigger: spacer,
-            start: "top bottom",
-            end: "top top",
-            // scrub: true = ties 1:1 to the actual scroll position every
-            // frame (no trailing/chase easing at all) — this removes the
-            // "catching up" lag a numeric scrub value introduces, which is
-            // what was reading as stutter/bubble during scroll.
-            scrub: true,
-            invalidateOnRefresh: true,
-            fastScrollEnd: true,
-          },
-        }
-      );
-    });
-
-    return () => ctx.revert();
-  }, [height]);
-
-  const content = (
+  return (
     // NOTE: The footer intentionally does NOT use the site's shared
     // bg/surface/border/text/accent tokens. Those tokens now point to the
     // light theme; the footer keeps its own frozen "footer*" tokens
     // (defined in tailwind.config.js) so its look never changes when the
     // rest of the site's theme changes.
-    <div
-      ref={contentRef}
-      className="relative bg-footerBg bg-cover bg-center bg-no-repeat"
+    <footer
+      className={`relative w-full bg-footerBg bg-cover bg-center bg-no-repeat ${
+        noTopMargin ? "" : "mt-24"
+      }`}
       style={{ backgroundImage: `url(${footerBgImage})` }}
     >
       {/* Dark scrim so text stays readable regardless of how bright the
           smoke background gets in any given spot */}
       <div className="absolute inset-0 bg-black/55 pointer-events-none" aria-hidden="true" />
-
-      {/* Cracked/torn-edge divider at the top of the footer */}
-      <svg
-        className="absolute top-0 left-0 w-full h-[42px] sm:h-[56px] text-bg"
-        viewBox="0 0 1440 60"
-        preserveAspectRatio="none"
-        fill="currentColor"
-        aria-hidden="true"
-      >
-        <path d="M0,0 L0,20 L180,32 L360,12 L540,30 L720,16 L900,34 L1080,14 L1260,28 L1440,18 L1440,0 Z" />
-      </svg>
 
       <div className="relative">
       <Container className="py-14">
@@ -223,21 +132,6 @@ export default function Footer({ noTopMargin = false }) {
           </div>
         </Container>
       </div>
-      </div>
-    </div>
-  );
-
-  return (
-    <footer
-      ref={spacerRef}
-      className={`relative w-full ${noTopMargin ? "" : "mt-24"}`}
-      style={{
-        height: height || undefined,
-        clipPath: "polygon(0% 0, 100% 0%, 100% 100%, 0 100%)",
-      }}
-    >
-      <div ref={fixedRef} className="fixed bottom-0 w-full will-change-transform" style={{ height: height || undefined }}>
-        {content}
       </div>
     </footer>
   );
