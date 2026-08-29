@@ -139,22 +139,33 @@ export default function BrandShowcase() {
         gsap.set(images, { opacity: 0 });
         gsap.set(images[0], { opacity: 1 });
 
+        // Image crossfade is intentionally fast and NOT scrubbed to scroll
+        // speed — as soon as a brand's text block reaches the middle of the
+        // viewport, its product image should swap in right away, quick and
+        // snappy, regardless of how slowly the user is scrolling through
+        // the (slower, smoother) text above. Scrubbing this to scroll
+        // position was what made the image feel like it lagged behind /
+        // didn't fully show up.
         const triggers = [];
         for (let i = 1; i < blocks.length; i++) {
-          const tl = gsap.timeline({
-            scrollTrigger: {
-              trigger: blocks[i],
-              start: "top 85%",
-              end: "top 15%",
-              scrub: 2.2,
-            },
+          const crossfadeIn = () => {
+            gsap.to(images[i - 1], { opacity: 0, duration: 0.35, ease: "power1.out", overwrite: true });
+            gsap.to(images[i], { opacity: 1, duration: 0.35, ease: "power1.out", overwrite: true });
+          };
+          const crossfadeOut = () => {
+            gsap.to(images[i], { opacity: 0, duration: 0.35, ease: "power1.out", overwrite: true });
+            gsap.to(images[i - 1], { opacity: 1, duration: 0.35, ease: "power1.out", overwrite: true });
+          };
+
+          const st = ScrollTrigger.create({
+            trigger: blocks[i],
+            start: "top 60%",
+            end: "top 40%",
+            onEnter: crossfadeIn,
+            onEnterBack: crossfadeIn,
+            onLeaveBack: crossfadeOut,
           });
-          tl.to(images[i - 1], { opacity: 0, ease: "sine.inOut" }, 0).to(
-            images[i],
-            { opacity: 1, ease: "sine.inOut" },
-            0
-          );
-          triggers.push(tl.scrollTrigger);
+          triggers.push(st);
         }
 
         // Product photos load a beat after layout first runs; once they're
@@ -218,15 +229,18 @@ export default function BrandShowcase() {
                 <div
                   key={brand.id}
                   ref={addBlockRef}
-                  // Last block needs no extra height after its own text —
-                  // there's no next brand to crossfade into, so a full
-                  // 70vh here was just leaving a big blank gap before the
-                  // next section. Every earlier block keeps 70vh untouched
-                  // since that's what the GSAP scroll triggers above are
-                  // timed against (trigger uses each block's top offset,
-                  // not this last block's height, so this is safe).
+                  // 100vh here gives each brand a full viewport of scroll
+                  // distance before crossfading into the next one — slower,
+                  // smoother pacing than the previous 70vh. Every earlier
+                  // block keeps this; the last needs no extra height after
+                  // its own text since there's no next brand to crossfade
+                  // into, and a full block here was just leaving a big
+                  // blank gap before the next section. Every earlier block
+                  // keeps 100vh since that's what the GSAP scroll triggers
+                  // above are timed against (trigger uses each block's top
+                  // offset, not this last block's height, so this is safe).
                   className={`flex flex-col justify-center ${
-                    i === brandShowcase.length - 1 ? "min-h-0" : "min-h-[70vh]"
+                    i === brandShowcase.length - 1 ? "min-h-0" : "min-h-[100vh]"
                   }`}
                 >
                   <BrandCopy brand={brand} />

@@ -3,8 +3,14 @@ import FeaturedBrands from "../components/home/FeaturedBrands";
 import BrandShowcase from "../components/home/BrandShowcase";
 import WhyChooseUsNewsletter from "../components/home/WhyChooseUsNewsletter";
 import Testimonials from "../components/home/Testimonials";
+import useSmoothScroll from "../hooks/useSmoothScroll";
 
 export default function Home() {
+  // Slow, smooth, "premium" scroll physics for the whole homepage (Hero
+  // itself is untouched — this only changes how scrolling feels, not
+  // anything inside Hero.jsx).
+  useSmoothScroll();
+
   return (
     <>
       <Hero />
