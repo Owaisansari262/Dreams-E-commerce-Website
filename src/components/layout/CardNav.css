@@ -1,0 +1,343 @@
+.card-nav-container {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.card-nav {
+  display: block;
+  height: 64px;
+  padding: 0;
+  border-radius: 0;
+  box-shadow: none;
+  position: relative;
+  overflow: visible;
+}
+
+.card-nav-top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 64px;
+  z-index: 2;
+}
+
+.card-nav-inner {
+  position: relative;
+  height: 100%;
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0 1rem;
+}
+
+@media (min-width: 640px) {
+  .card-nav-inner {
+    padding: 0 1.5rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .card-nav-inner {
+    padding: 0 2rem;
+  }
+}
+
+.hamburger-menu {
+  height: 36px;
+  width: 36px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  gap: 6px;
+  background: none;
+  border: none;
+  padding: 0;
+  margin-left: -0.75rem;
+  border-radius: 0.5rem;
+  color: inherit;
+}
+
+.hamburger-menu:hover {
+  background-color: rgba(128, 128, 128, 0.08);
+}
+
+.hamburger-menu:hover .hamburger-line {
+  opacity: 0.75;
+}
+
+.hamburger-line {
+  width: 20px;
+  height: 2px;
+  background-color: currentColor;
+  transition:
+    transform 0.25s ease,
+    opacity 0.2s ease,
+    margin 0.3s ease;
+  transform-origin: 50% 50%;
+}
+
+.hamburger-menu.open .hamburger-line:first-child {
+  transform: translateY(4px) rotate(45deg);
+}
+
+.hamburger-menu.open .hamburger-line:last-child {
+  transform: translateY(-4px) rotate(-45deg);
+}
+
+.card-nav-logo {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  z-index: 1;
+}
+
+/* 
+  Container right side par lock rahega (margin-left: auto).
+  Isay fixed width denge taake ye shrink na ho jab search bar shrink ho.
+*/
+.card-nav-reveal-group {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  width: 480px; 
+  max-width: 100%;
+  margin-left: auto;
+}
+
+.card-nav-search {
+  display: flex;
+  align-items: center;
+  width: 100%;
+}
+
+/* Base state: Search bar poori space (480px) fill karega */
+.card-nav-search > * {
+  width: 100%;
+  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* Hover state: Search bar 220px tak shrink ho jayega, left aligned rahega aur right se jagah khali hogi */
+.card-nav-reveal-group:hover .card-nav-search > *,
+.card-nav-reveal-group:focus-within .card-nav-search > * {
+  width: 220px; 
+}
+
+/* Icons container absolute hai taake initial 480px space ko search bar cover kar sakay */
+.card-nav-actions {
+  position: absolute;
+  right: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  filter: url(#card-nav-goo);
+  pointer-events: none;
+}
+
+.card-nav-reveal-group:hover .card-nav-actions,
+.card-nav-reveal-group:focus-within .card-nav-actions {
+  pointer-events: auto;
+}
+
+/* Icons initial state me thora left hidden honge, taake search bar ke andar se nikalte hue lagain */
+.card-nav-actions > * {
+  opacity: 0;
+  transform: scale(0.35) translateX(-60px);
+  transition:
+    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
+    opacity 0.4s ease;
+}
+
+.card-nav-reveal-group:hover .card-nav-actions > *,
+.card-nav-reveal-group:focus-within .card-nav-actions > * {
+  opacity: 1;
+  transform: scale(1) translateX(0);
+}
+
+/* Stagger delay icons ke smooth pop-out effect ke liye */
+.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(1),
+.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(1) { transition-delay: 0s; }
+.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(2),
+.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(2) { transition-delay: 0.05s; }
+.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(3),
+.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(3) { transition-delay: 0.1s; }
+.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(4),
+.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(4) { transition-delay: 0.15s; }
+.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(5),
+.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(5) { transition-delay: 0.2s; }
+.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(6),
+.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(6) { transition-delay: 0.25s; }
+
+.card-nav-content {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 64px;
+  visibility: hidden;
+  pointer-events: none;
+  overflow: hidden;
+  will-change: height;
+  z-index: 1;
+}
+
+.card-nav.open .card-nav-content {
+  visibility: visible;
+  pointer-events: auto;
+}
+
+.nav-menu-panel {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0.75rem 1rem 1rem;
+  display: flex;
+  align-items: flex-start;
+  gap: 0;
+}
+
+@media (min-width: 640px) {
+  .nav-menu-panel {
+    padding: 0.75rem 1.5rem 1.25rem;
+  }
+}
+
+@media (min-width: 1024px) {
+  .nav-menu-panel {
+    padding: 0.75rem 2rem 1.5rem;
+  }
+}
+
+.nav-menu-col {
+  display: flex;
+  flex-direction: column;
+  min-width: 190px;
+  max-width: 240px;
+  padding: 4px 6px;
+}
+
+.nav-menu-col-2,
+.nav-menu-col-3 {
+  border-left: 1px solid rgba(128, 128, 128, 0.18);
+  padding-left: 18px;
+  margin-left: 18px;
+  animation: nav-col-in 0.18s ease;
+}
+
+@keyframes nav-col-in {
+  from {
+    opacity: 0;
+    transform: translateX(-6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+
+.nav-menu-l1-item,
+.nav-menu-l2-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  width: 100%;
+  background: none;
+  border: none;
+  text-align: left;
+  cursor: pointer;
+  text-decoration: none;
+  color: inherit;
+  font: inherit;
+  padding: 9px 10px;
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.nav-menu-l1-item {
+  font-weight: 600;
+  font-size: 14.5px;
+}
+
+.nav-menu-l2-item {
+  font-size: 13.5px;
+  font-weight: 500;
+}
+
+.nav-menu-l1-item:hover,
+.nav-menu-l1-item.active,
+.nav-menu-l2-item:hover,
+.nav-menu-l2-item.active {
+  background-color: rgba(128, 128, 128, 0.12);
+}
+
+.nav-menu-chevron {
+  opacity: 0.55;
+  flex-shrink: 0;
+}
+
+.nav-menu-l3-item {
+  display: block;
+  text-decoration: none;
+  color: inherit;
+  font-size: 13px;
+  opacity: 0.85;
+  padding: 7px 10px;
+  border-radius: 0.5rem;
+  transition: background-color 0.15s ease, opacity 0.15s ease;
+}
+
+.nav-menu-l3-item:hover {
+  opacity: 1;
+  background-color: rgba(128, 128, 128, 0.1);
+}
+
+/* Mobile Screens Adjustments */
+@media (max-width: 768px) {
+  .card-nav-reveal-group {
+    width: auto;
+    flex: 1 1 auto;
+    justify-content: flex-end;
+  }
+
+  .card-nav-search {
+    display: none;
+  }
+
+  .card-nav-actions {
+    position: relative;
+    pointer-events: auto;
+    filter: none;
+  }
+
+  .card-nav-actions > * {
+    opacity: 1 !important;
+    transform: none !important;
+    transition-delay: 0s !important;
+  }
+
+  .nav-menu-panel {
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .nav-menu-col {
+    max-width: none;
+    width: 100%;
+  }
+
+  .nav-menu-col-2,
+  .nav-menu-col-3 {
+    border-left: none;
+    border-top: 1px solid rgba(128, 128, 128, 0.18);
+    margin-left: 0;
+    padding-left: 10px;
+    padding-top: 8px;
+  }
+}

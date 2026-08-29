@@ -1,0 +1,234 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Mileast — bold display serif used ONLY for the Hero section's main
+   headline (the explicit `font-display` class on Hero.jsx's <h1>).
+   Every other heading/text on the site uses Manrope (font-body).
+   Demo build, personal-use license only — swap in the licensed files
+   before shipping this commercially. */
+@font-face {
+  font-family: "Mileast";
+  src: url("./assets/fonts/Mileast.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Mileast";
+  src: url("./assets/fonts/Mileast-Italic.otf") format("opentype");
+  font-weight: 400;
+  font-style: italic;
+  font-display: swap;
+}
+
+/* Manrope — used everywhere else across the site (body text, buttons,
+   labels, nav, etc.) now that Inter / Plus Jakarta Sans have been
+   dropped in favor of a single self-hosted family. */
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-thin.otf") format("opentype");
+  font-weight: 200;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-light.otf") format("opentype");
+  font-weight: 300;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-regular.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-medium.otf") format("opentype");
+  font-weight: 500;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-semibold.otf") format("opentype");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-bold.otf") format("opentype");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Manrope";
+  src: url("./assets/fonts/manrope-extrabold.otf") format("opentype");
+  font-weight: 800;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Quirkoo — personal-use-only license (see fonts/READ-ME in the font zip).
+   Not cleared for a commercial/client site; swap for a licensed font before
+   shipping this live. Available as `font-quirkoo` via Tailwind. */
+@font-face {
+  font-family: "Quirkoo";
+  src: url("./assets/fonts/Quirkoo.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Gorvex — personal-use-only demo license (see fonts/gorvex/Read Me.txt).
+   Not cleared for a commercial/client site; swap for a licensed font before
+   shipping this live. Used for the Hero section's stacked category list
+   (ROUTERS / SWITCHS / WI-FIS / GATEWAYS / RADIOS). Available as
+   `font-gorvex` via Tailwind. */
+@font-face {
+  font-family: "Gorvex";
+  src: url("./assets/fonts/gorvex/Gorvex.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Alphagen — used for the Hero section's background product watermark
+   text (replaces Mileast there). Available as `font-alphagen` via
+   Tailwind. See fonts/alphagen/1001fonts-alphagen-eula.txt for license
+   terms — personal-use demo; swap for a licensed font before shipping
+   this live. */
+@font-face {
+  font-family: "Alphagen";
+  src: url("./assets/fonts/alphagen/ALPHAGEN-Regular.ttf") format("truetype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* View Vacation Fun Art — playful display font, used for the "Why Dreams
+   Network" section heading and the newsletter card heading. Available as
+   `font-vacation` via Tailwind. */
+@font-face {
+  font-family: "ViewVacationFunArt";
+  src: url("./assets/fonts/view-vacation-fun-art/view-vacation-fun-art.otf") format("opentype");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@layer base {
+  :root {
+    /* Light theme (default) */
+    --color-bg: 255 255 255;
+    --color-bg-raised: 247 248 250;
+    --color-surface: 247 248 250;
+    --color-surface-2: 255 255 255;
+    --color-surface-3: 238 240 243;
+    --color-border: 226 229 234;
+    --color-border-subtle: 236 238 241;
+    --color-text: 18 21 26;
+    --color-text-muted: 91 98 112;
+    --color-text-faint: 154 161 172;
+    --color-accent: 30 58 95;
+    --color-accent-hover: 39 76 121;
+    --color-accent-dim: 233 238 245;
+    --color-accent-50: 242 245 250;
+    --color-success: 30 158 99;
+    --color-warning: 183 121 31;
+    --color-error: 217 61 75;
+    --color-info: 37 104 176;
+  }
+
+  .dark {
+    /* Dark theme, toggled via the navbar's theme switch */
+    --color-bg: 19 21 25;
+    --color-bg-raised: 27 30 35;
+    --color-surface: 19 21 25;
+    --color-surface-2: 27 30 35;
+    --color-surface-3: 34 38 44;
+    --color-border: 42 46 53;
+    --color-border-subtle: 30 33 38;
+    --color-text: 242 243 245;
+    --color-text-muted: 139 146 160;
+    --color-text-faint: 106 113 126;
+    --color-accent: 91 155 213;
+    --color-accent-hover: 125 178 224;
+    --color-accent-dim: 30 42 56;
+    --color-accent-50: 22 32 43;
+    --color-success: 52 199 127;
+    --color-warning: 224 169 59;
+    --color-error: 240 89 107;
+    --color-info: 78 155 222;
+  }
+
+  html {
+    overflow-x: clip;
+  }
+  body {
+    @apply bg-bg text-text font-body antialiased transition-colors duration-200;
+    overflow-x: clip;
+  }
+  h1, h2, h3, h4, h5, h6 {
+    @apply font-body;
+  }
+  ::selection {
+    @apply bg-accent/30 text-text;
+  }
+  *:focus-visible {
+    @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer components {
+  .container-page {
+    @apply max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8;
+  }
+  .card {
+    @apply bg-surface-2 border border-border rounded-lg shadow-card;
+  }
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-md font-semibold text-sm transition-all duration-200 disabled:opacity-40 disabled:pointer-events-none;
+  }
+  .btn-primary {
+    @apply btn bg-accent text-bg hover:bg-accent-hover px-5 py-2.5;
+  }
+  .btn-secondary {
+    @apply btn bg-surface-3 text-text border border-border hover:border-accent/50 hover:bg-surface-2 px-5 py-2.5;
+  }
+  .btn-ghost {
+    @apply btn text-text-muted hover:text-text hover:bg-surface-2 px-4 py-2;
+  }
+  .label-eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.06em] text-accent;
+  }
+  .badge {
+    @apply inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-medium font-mono;
+  }
+  .badge-success {
+    @apply badge bg-success/10 text-success border border-success/20;
+  }
+  .badge-warning {
+    @apply badge bg-warning/10 text-warning border border-warning/20;
+  }
+  .badge-error {
+    @apply badge bg-error/10 text-error border border-error/20;
+  }
+  .badge-muted {
+    @apply badge bg-surface-3 text-text-muted border border-border;
+  }
+}
