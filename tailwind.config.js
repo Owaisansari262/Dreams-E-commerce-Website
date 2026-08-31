@@ -1,15 +1,13 @@
 /** @type {import('tailwindcss').Config} */
 export default {
   content: ["./index.html", "./src/**/*.{js,jsx}"],
-  darkMode: "class",
   theme: {
     extend: {
       colors: {
         // Site-wide theme tokens. Values are CSS variables (defined for
-        // :root/light and .dark in index.css) so every existing class like
-        // bg-surface-2, text-text, border-border, bg-accent/30 etc. across
-        // the whole app repaints automatically when the `dark` class is
-        // toggled on <html> — no need to touch each component.
+        // :root in index.css) so every existing class like bg-surface-2,
+        // text-text, border-border, bg-accent/30 etc. across the whole app
+        // stays consistent — no need to touch each component.
         bg: {
           DEFAULT: "rgb(var(--color-bg) / <alpha-value>)",
           raised: "rgb(var(--color-bg-raised) / <alpha-value>)",

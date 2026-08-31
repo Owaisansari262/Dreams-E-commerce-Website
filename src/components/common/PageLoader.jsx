@@ -73,7 +73,7 @@ export default function PageLoader() {
         <img
           src={techcartLogo}
           alt="TechCart.pk"
-          className="h-9 w-auto object-contain relative z-10 animate-pulse dark:brightness-0 dark:invert"
+          className="h-9 w-auto object-contain relative z-10 animate-pulse"
         />
       </div>
 
@@ -85,4 +85,4 @@ export default function PageLoader() {
       </div>
     </div>
   );
-} 
+}

@@ -97,84 +97,36 @@
   z-index: 1;
 }
 
-/* 
-  Container right side par lock rahega (margin-left: auto).
-  Isay fixed width denge taake ye shrink na ho jab search bar shrink ho.
+/*
+  Search bar ab horizontally exact center mein, static — koi hover
+  expand/shrink animation nahi. Icons container normal flow mein
+  right side par lock (margin-left: auto), hamesha visible.
 */
-.card-nav-reveal-group {
-  position: relative;
-  z-index: 2;
-  display: flex;
-  align-items: center;
-  justify-content: flex-start;
-  width: 480px; 
-  max-width: 100%;
-  margin-left: auto;
-}
-
-.card-nav-search {
-  display: flex;
-  align-items: center;
-  width: 100%;
-}
-
-/* Base state: Search bar poori space (480px) fill karega */
-.card-nav-search > * {
-  width: 100%;
-  transition: width 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
-}
-
-/* Hover state: Search bar 220px tak shrink ho jayega, left aligned rahega aur right se jagah khali hogi */
-.card-nav-reveal-group:hover .card-nav-search > *,
-.card-nav-reveal-group:focus-within .card-nav-search > * {
-  width: 220px; 
-}
-
-/* Icons container absolute hai taake initial 480px space ko search bar cover kar sakay */
-.card-nav-actions {
+.card-nav-search-center {
   position: absolute;
-  right: 0;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 420px;
+  max-width: calc(100% - 220px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1;
+}
+
+.card-nav-search-center > * {
+  width: 100%;
+}
+
+.card-nav-actions {
   display: flex;
   align-items: center;
   gap: 8px;
   flex-shrink: 0;
-  filter: url(#card-nav-goo);
-  pointer-events: none;
+  margin-left: auto;
+  position: relative;
+  z-index: 2;
 }
-
-.card-nav-reveal-group:hover .card-nav-actions,
-.card-nav-reveal-group:focus-within .card-nav-actions {
-  pointer-events: auto;
-}
-
-/* Icons initial state me thora left hidden honge, taake search bar ke andar se nikalte hue lagain */
-.card-nav-actions > * {
-  opacity: 0;
-  transform: scale(0.35) translateX(-60px);
-  transition:
-    transform 0.6s cubic-bezier(0.34, 1.56, 0.64, 1),
-    opacity 0.4s ease;
-}
-
-.card-nav-reveal-group:hover .card-nav-actions > *,
-.card-nav-reveal-group:focus-within .card-nav-actions > * {
-  opacity: 1;
-  transform: scale(1) translateX(0);
-}
-
-/* Stagger delay icons ke smooth pop-out effect ke liye */
-.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(1),
-.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(1) { transition-delay: 0s; }
-.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(2),
-.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(2) { transition-delay: 0.05s; }
-.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(3),
-.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(3) { transition-delay: 0.1s; }
-.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(4),
-.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(4) { transition-delay: 0.15s; }
-.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(5),
-.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(5) { transition-delay: 0.2s; }
-.card-nav-reveal-group:hover .card-nav-actions > *:nth-child(6),
-.card-nav-reveal-group:focus-within .card-nav-actions > *:nth-child(6) { transition-delay: 0.25s; }
 
 .card-nav-content {
   position: absolute;
@@ -300,26 +252,12 @@
 
 /* Mobile Screens Adjustments */
 @media (max-width: 768px) {
-  .card-nav-reveal-group {
-    width: auto;
-    flex: 1 1 auto;
-    justify-content: flex-end;
-  }
-
-  .card-nav-search {
+  .card-nav-search-center {
     display: none;
   }
 
   .card-nav-actions {
-    position: relative;
-    pointer-events: auto;
-    filter: none;
-  }
-
-  .card-nav-actions > * {
-    opacity: 1 !important;
-    transform: none !important;
-    transition-delay: 0s !important;
+    margin-left: auto;
   }
 
   .nav-menu-panel {

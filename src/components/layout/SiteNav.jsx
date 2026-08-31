@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { Heart, ShoppingCart, User, Search, Scale, Sun, Moon } from "lucide-react";
+import { Heart, ShoppingCart, User, Search, Scale } from "lucide-react";
 import SearchBar from "./SearchBar";
 import CardNav from "./CardNav";
 import Logo from "../common/Logo";
@@ -15,7 +15,6 @@ import { useCompare } from "../../context/CompareContext";
 import { useCart } from "../../context/CartContext";
 import { useAuth } from "../../context/AuthContext";
 import { useAuthModal } from "../../context/AuthModalContext";
-import { useTheme } from "../../context/ThemeContext";
 
 // Top-level nav categories shown in the compact hover/click menu. Only the
 // labels are visible on open — each category's options only appear once the
@@ -77,16 +76,15 @@ export default function SiteNav({ onDark = false, className = "", onMenuToggle }
   const { count: cartCount } = useCart();
   const { isAuthenticated, user } = useAuth();
   const { openLoginModal } = useAuthModal();
-  const { theme, toggleTheme } = useTheme();
 
   const iconClass = onDark
     ? "text-footerTextMuted hover:text-footerAccent transition-colors"
     : "text-text-muted hover:text-accent transition-colors";
   const badgeClass = onDark ? "bg-footerAccent text-footerBtnText" : "bg-accent text-bg";
   const menuColor = onDark ? "#F2F3F5" : undefined;
-  // Uniform circular pill so the reveal-group's gooey filter has matching
-  // solid shapes to blend/split, like the reference animation's icon row.
-  const navIconBtn = "relative flex items-center justify-center h-10 w-10 rounded-full bg-surface-2 shadow-sm";
+  // Icon buttons: same size/alignment as before, but no filled pill
+  // background around them anymore — just the bare icon.
+  const navIconBtn = "relative flex items-center justify-center h-10 w-10";
 
   return (
     <div className={className}>
@@ -106,15 +104,6 @@ export default function SiteNav({ onDark = false, className = "", onMenuToggle }
               aria-label="Toggle search"
             >
               <Search size={20} />
-            </button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              className={`${navIconBtn} ${iconClass}`}
-              aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-              title={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"}
-            >
-              {theme === "dark" ? <Sun size={20} /> : <Moon size={20} />}
             </button>
             <Link to="/wishlist" className={`${navIconBtn} ${iconClass}`} aria-label="Wishlist">
               <Heart size={20} />

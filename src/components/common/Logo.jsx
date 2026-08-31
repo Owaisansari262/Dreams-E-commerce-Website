@@ -8,7 +8,7 @@ export default function Logo({ compact = false, onDark = false }) {
         src={techcartLogo}
         alt="TechCart.pk"
         className={`w-auto object-contain ${compact ? "h-8" : "h-10 sm:h-11"} ${
-          onDark ? "brightness-0 invert" : "dark:brightness-0 dark:invert"
+          onDark ? "brightness-0 invert" : ""
         }`}
       />
     </Link>

@@ -1,5 +1,4 @@
 import AppRoutes from "./routes/AppRoutes";
-import { ThemeProvider } from "./context/ThemeContext";
 import { WishlistProvider } from "./context/WishlistContext";
 import { CompareProvider } from "./context/CompareContext";
 import { CartProvider } from "./context/CartContext";
@@ -12,7 +11,7 @@ import PageLoader from "./components/common/PageLoader";
 
 function App() {
   return (
-    <ThemeProvider>
+    <>
       <PageLoader />
       <ToastProvider>
         <AuthProvider>
@@ -31,7 +30,7 @@ function App() {
           </AuthModalProvider>
         </AuthProvider>
       </ToastProvider>
-    </ThemeProvider>
+    </>
   );
 }
 

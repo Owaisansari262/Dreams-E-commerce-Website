@@ -33,9 +33,15 @@ function WobbleStyles() {
   );
 }
 
-function WobbleText({ text, className = "", style = {} }) {
+// forwardRef added only so BrandShowcase's new scroll blur-reveal effect
+// (below) can target this element directly — the wobble animation itself
+// is untouched.
+const WobbleText = forwardRef(function WobbleText(
+  { text, className = "", style = {} },
+  ref
+) {
   return (
-    <span className={className} style={style}>
+    <span ref={ref} className={className} style={style}>
       {text.split("").map((char, i) => (
         <span
           key={i}
@@ -47,7 +53,7 @@ function WobbleText({ text, className = "", style = {} }) {
       ))}
     </span>
   );
-}
+});
 
 // Brand Showcase — replaces the old "Featured Products" horizontal
 // scroll-jack row. Reference behavior: no section heading, left column of
@@ -59,7 +65,7 @@ function WobbleText({ text, className = "", style = {} }) {
 // Adding a brand later = adding one entry to src/data/brandShowcase.js.
 // This component just maps over that array; nothing here is hardcoded to
 // four brands.
-function BrandCopy({ brand, className = "" }) {
+function BrandCopy({ brand, className = "", highlightRef, titleLineRef }) {
   return (
     <div className={className}>
       <p className="label-eyebrow" style={{ color: brand.accent }}>
@@ -67,6 +73,7 @@ function BrandCopy({ brand, className = "" }) {
       </p>
       <h3 className="mt-3 text-5xl sm:text-6xl leading-[1.1] tracking-tight">
         <WobbleText
+          ref={highlightRef}
           text={brand.highlight}
           className={`font-alphagen font-black tracking-wide ${
             brand.id === "grandstream" ? "text-[5.25rem] sm:text-[7rem]" : "text-8xl sm:text-9xl"
@@ -74,7 +81,7 @@ function BrandCopy({ brand, className = "" }) {
           style={{ color: brand.accent }}
         />
         <br />
-        <span className="font-black text-text">{brand.titleLine}</span>
+        <span ref={titleLineRef} className="font-black text-text">{brand.titleLine}</span>
       </h3>
       <p className="mt-5 text-text-muted leading-relaxed max-w-md">{brand.description}</p>
       <Link
@@ -115,12 +122,28 @@ export default function BrandShowcase() {
   const rootRef = useRef(null);
   const blockRefs = useRef([]);
   const imageRefs = useRef([]);
+  // Separate ref lists for the desktop vs. mobile/tablet renders of each
+  // brand's big highlight name (e.g. "Ubiquiti.") — both layouts exist in
+  // the DOM at once (toggled via CSS), so each needs its own scroll blur
+  // reveal wired up against the version that's actually visible.
+  const desktopHighlightRefs = useRef([]);
+  const mobileHighlightRefs = useRef([]);
+  const desktopTitleLineRefs = useRef([]);
+  const mobileTitleLineRefs = useRef([]);
   const [reduceMotion, setReduceMotion] = useState(false);
 
   blockRefs.current = [];
   imageRefs.current = [];
+  desktopHighlightRefs.current = [];
+  mobileHighlightRefs.current = [];
+  desktopTitleLineRefs.current = [];
+  mobileTitleLineRefs.current = [];
   const addBlockRef = (el) => el && blockRefs.current.push(el);
   const addImageRef = (el) => el && imageRefs.current.push(el);
+  const addDesktopHighlightRef = (el) => el && desktopHighlightRefs.current.push(el);
+  const addMobileHighlightRef = (el) => el && mobileHighlightRefs.current.push(el);
+  const addDesktopTitleLineRef = (el) => el && desktopTitleLineRefs.current.push(el);
+  const addMobileTitleLineRef = (el) => el && mobileTitleLineRefs.current.push(el);
 
   useEffect(() => {
     setReduceMotion(window.matchMedia("(prefers-reduced-motion: reduce)").matches);
@@ -184,7 +207,54 @@ export default function BrandShowcase() {
           });
         }
 
-        return () => triggers.forEach((t) => t.kill());
+        // Brand-name blur → sharp reveal. Independent of the crossfade
+        // triggers above — its own ScrollTrigger per highlight element,
+        // scrubbed directly to scroll position so the blur clears in step
+        // with the user's scroll instead of firing all at once.
+        const highlightTriggers = desktopHighlightRefs.current.map((el, i) => {
+          const targets = [el, desktopTitleLineRefs.current[i]].filter(Boolean);
+          gsap.set(targets, { filter: "blur(13px)" });
+          return gsap.to(targets, {
+            filter: "blur(0px)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 100%",
+              end: "top 35%",
+              scrub: true,
+            },
+          }).scrollTrigger;
+        });
+
+        return () => {
+          triggers.forEach((t) => t.kill());
+          highlightTriggers.forEach((t) => t.kill());
+        };
+      }, rootRef);
+
+      return () => ctx.revert();
+    });
+
+    // Mobile/tablet brand-name blur → sharp reveal — same effect as above,
+    // wired up separately since the stacked mobile layout has no block
+    // refs of its own to reuse; the existing desktop crossfade logic above
+    // is untouched by this.
+    mm.add("(max-width: 1023.98px)", () => {
+      const ctx = gsap.context(() => {
+        mobileHighlightRefs.current.forEach((el, i) => {
+          const targets = [el, mobileTitleLineRefs.current[i]].filter(Boolean);
+          gsap.set(targets, { filter: "blur(13px)" });
+          gsap.to(targets, {
+            filter: "blur(0px)",
+            ease: "none",
+            scrollTrigger: {
+              trigger: el,
+              start: "top 100%",
+              end: "top 40%",
+              scrub: true,
+            },
+          });
+        });
       }, rootRef);
 
       return () => ctx.revert();
@@ -224,26 +294,29 @@ export default function BrandShowcase() {
               the simple stacked layout below) when the user prefers reduced
               motion, so no one is left with only the first brand visible. */}
           <div className={reduceMotion ? "hidden" : "hidden lg:grid lg:grid-cols-2 lg:gap-16 xl:gap-24"}>
-            <div className="flex flex-col gap-24 xl:gap-32">
+            <div className="flex flex-col gap-12 xl:gap-16">
               {brandShowcase.map((brand, i) => (
                 <div
                   key={brand.id}
                   ref={addBlockRef}
-                  // 100vh here gives each brand a full viewport of scroll
-                  // distance before crossfading into the next one — slower,
-                  // smoother pacing than the previous 70vh. Every earlier
+                  // 75vh here gives each brand a viewport-ish scroll distance
+                  // before crossfading into the next one. Every earlier
                   // block keeps this; the last needs no extra height after
                   // its own text since there's no next brand to crossfade
                   // into, and a full block here was just leaving a big
                   // blank gap before the next section. Every earlier block
-                  // keeps 100vh since that's what the GSAP scroll triggers
+                  // keeps 75vh since that's what the GSAP scroll triggers
                   // above are timed against (trigger uses each block's top
                   // offset, not this last block's height, so this is safe).
                   className={`flex flex-col justify-center ${
-                    i === brandShowcase.length - 1 ? "min-h-0" : "min-h-[100vh]"
+                    i === brandShowcase.length - 1 ? "min-h-0" : "min-h-[75vh]"
                   }`}
                 >
-                  <BrandCopy brand={brand} />
+                  <BrandCopy
+                    brand={brand}
+                    highlightRef={addDesktopHighlightRef}
+                    titleLineRef={addDesktopTitleLineRef}
+                  />
                 </div>
               ))}
             </div>
@@ -273,12 +346,16 @@ export default function BrandShowcase() {
             {brandShowcase.map((brand, i) => (
               <div
                 key={brand.id}
-                className={`py-10 sm:py-12 ${
+                className={`py-8 sm:py-9 ${
                   i !== brandShowcase.length - 1 ? "border-b border-border-subtle" : ""
                 }`}
               >
                 <BrandImageFrame brand={brand} className="aspect-[4/3] mb-8" imgClassName="p-10" />
-                <BrandCopy brand={brand} />
+                <BrandCopy
+                  brand={brand}
+                  highlightRef={addMobileHighlightRef}
+                  titleLineRef={addMobileTitleLineRef}
+                />
               </div>
             ))}
           </div>

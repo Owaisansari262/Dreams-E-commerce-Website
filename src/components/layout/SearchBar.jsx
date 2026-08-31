@@ -1,10 +1,10 @@
-import { useState, useMemo, useRef, useEffect } from "react";
+import { useState, useMemo, useRef, useEffect, useLayoutEffect } from "react";
 import { useNavigate } from "react-router-dom";
-import { Search, X, Mic, SlidersHorizontal } from "lucide-react";
+import { Search, X } from "lucide-react";
+import gsap from "gsap";
 import { BorderBeam } from "border-beam";
 import { products } from "../../data/products";
 import BrandLogo from "../common/BrandLogo";
-import { useToast } from "../../context/ToastContext";
 
 // Collapses to a circular icon-only button and expands into the full search
 // bar on hover (desktop) or tap (touch, since there's no hover to rely on).
@@ -24,14 +24,10 @@ export default function SearchBar({
   const [tapped, setTapped] = useState(false); // touch tap-to-open
   const navigate = useNavigate();
   const wrapRef = useRef(null);
+  const boxRef = useRef(null);
   const inputRef = useRef(null);
-  const { showToast } = useToast();
 
   const expanded = alwaysExpanded || hovered || focused || tapped || query.length > 0;
-  // Once the bar is already expanded (the common case, e.g. the header search),
-  // hovering trims the input a touch further and reveals a couple of quick
-  // action icons in the space that opens up, mirroring the reference bar.
-  const showQuickActions = expanded && hovered;
 
   const suggestions = useMemo(() => {
     if (query.trim().length < 2) return [];
@@ -59,6 +55,46 @@ export default function SearchBar({
     return () => document.removeEventListener("mousedown", handleClickOutside);
   }, []);
 
+  // Entrance animation, matching the reference: the bar starts as a small
+  // circular icon-only button, centered, then expands horizontally into
+  // the full pill shape while the placeholder text fades in as it settles.
+  // Plays once on mount for the always-expanded navbar search (desktop +
+  // mobile search row) — no hover/scroll retrigger, no other search
+  // animation running alongside it.
+  useLayoutEffect(() => {
+    if (!alwaysExpanded || !boxRef.current) return;
+
+    const reduceMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (reduceMotion) return;
+
+    const box = boxRef.current;
+    const input = inputRef.current;
+
+    // Disable the box/input's own CSS transitions for the duration of this
+    // GSAP-driven entrance so the two animation engines never fight over
+    // the same width/border-radius/opacity properties at once.
+    gsap.set(box, { width: 44, borderRadius: 9999, transition: "none" });
+    if (input) gsap.set(input, { opacity: 0, transition: "none" });
+
+    const tl = gsap.timeline({
+      defaults: { ease: "power3.out" },
+      onComplete: () => {
+        gsap.set(box, { clearProps: "width,borderRadius,transition" });
+        if (input) gsap.set(input, { clearProps: "opacity,transition" });
+      },
+    });
+
+    tl.to(box, { width: "100%", borderRadius: 16, duration: 0.6 });
+    if (input) {
+      tl.to(input, { opacity: 1, duration: 0.3 }, "-=0.25");
+    }
+
+    return () => tl.kill();
+  }, [alwaysExpanded]);
+
   function handleSubmit(e) {
     e.preventDefault();
     if (!query.trim()) return;
@@ -83,9 +119,10 @@ export default function SearchBar({
       onMouseEnter={() => setHovered(true)}
       onMouseLeave={() => setHovered(false)}
     >
-      <form onSubmit={handleSubmit} className="relative flex justify-end">
+      <form onSubmit={handleSubmit} className="relative flex justify-center">
         <BorderBeam size="md" colorVariant="colorful">
         <div
+          ref={boxRef}
           onClick={handleCollapsedActivate}
           className={`relative flex items-center h-11 bg-surface-2/70 backdrop-blur-md border border-neutral-500/60 shadow-sm overflow-hidden transition-[width,border-radius,background-color] duration-300 ease-out ${
             expanded
@@ -116,39 +153,9 @@ export default function SearchBar({
             }`}
           />
 
-          {/* Quick action icons: hidden by default, slide in and eat into the
-              input's width when the bar is hovered, e.g. the 21st.dev reference. */}
-          <div
-            className={`shrink-0 flex items-center gap-0.5 overflow-hidden transition-[max-width,opacity] duration-300 ease-out ${
-              showQuickActions ? "max-w-[80px] opacity-100 mr-1" : "max-w-0 opacity-0 mr-0"
-            }`}
-          >
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                showToast("Voice search coming soon.", { type: "info" });
-              }}
-              className="shrink-0 h-8 w-8 flex items-center justify-center rounded-lg text-text-faint hover:text-text hover:bg-surface-3 transition-colors"
-              aria-label="Voice search"
-              title="Voice search"
-            >
-              <Mic size={15} />
-            </button>
-            <button
-              type="button"
-              onClick={(e) => {
-                e.stopPropagation();
-                onSubmit?.();
-                navigate("/products");
-              }}
-              className="shrink-0 h-8 w-8 flex items-center justify-center rounded-lg text-text-faint hover:text-text hover:bg-surface-3 transition-colors"
-              aria-label="Browse filters"
-              title="Browse filters"
-            >
-              <SlidersHorizontal size={15} />
-            </button>
-          </div>
+          {/* Quick action icons removed — only the reference-style entrance
+              animation remains on this bar, no extra hover-triggered
+              reveal effects. */}
 
           {query && expanded && (
             <button

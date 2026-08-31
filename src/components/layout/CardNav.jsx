@@ -212,11 +212,11 @@ export default function CardNav({
 
             {logo && <div className="card-nav-logo">{logo}</div>}
 
-            {/* Target Layout: Search on the right edge, reveals actions next to it */}
-            <div className="card-nav-reveal-group">
-              {search && <div className="card-nav-search">{search}</div>}
-              {actions && <div className="card-nav-actions">{actions}</div>}
-            </div>
+            {/* Search is centered independently; actions sit statically on
+                the right. No longer coupled through a shared hover-reveal
+                group. */}
+            {search && <div className="card-nav-search-center">{search}</div>}
+            {actions && <div className="card-nav-actions">{actions}</div>}
           </div>
         </div>
 
